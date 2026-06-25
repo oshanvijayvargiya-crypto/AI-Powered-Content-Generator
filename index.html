@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraWrite | AI-Powered Content Generator</title>
+
+  <!-- Google Fonts: Outfit (Headings) & Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Tailwind CSS Play CDN with Typography plugin for beautiful Markdown rendering -->
+  <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+  
+  <!-- Custom Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            },
+            accent: {
+              50: '#faf5ff',
+              100: '#f3e8ff',
+              200: '#e9d5ff',
+              300: '#d8b4fe',
+              400: '#c084fc',
+              500: '#a855f7',
+              600: '#9333ea',
+              700: '#7e22ce',
+              800: '#6b21a8',
+              900: '#581c87',
+              950: '#3b0764',
+            }
+          },
+          boxShadow: {
+            'glow-indigo': '0 0 15px -3px rgba(99, 102, 241, 0.4)',
+            'glow-accent': '0 0 15px -3px rgba(168, 85, 247, 0.4)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Marked JS CDN for parsing Markdown -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- External Visual Stylesheet Link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300 min-h-screen flex flex-col antialiased">
+
+  <!-- Toast Notification System Container -->
+  <div id="toast-container" class="fixed top-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-950/70 glass-panel backdrop-blur-md transition-colors duration-300">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Logo Branding -->
+      <div class="flex items-center space-x-3">
+        <button id="sidebar-toggle-mobile" class="md:hidden p-2 -ml-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-500 to-accent-500 flex items-center justify-center shadow-lg shadow-glow-indigo">
+          <i class="fa-solid fa-wand-magic-sparkles text-white text-lg"></i>
+        </div>
+        <div>
+          <span class="font-heading font-extrabold text-xl tracking-tight bg-gradient-to-r from-brand-500 via-brand-400 to-accent-400 bg-clip-text text-transparent">AuraWrite</span>
+          <span class="hidden sm:inline-block ml-1 px-1.5 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-[10px] font-bold text-brand-700 dark:text-brand-300 uppercase tracking-widest vertical-align-middle">v1.0 Proj</span>
+        </div>
+      </div>
+
+      <!-- Quick Action Controls & Key Button -->
+      <div class="flex items-center space-x-3">
+        <!-- API Key Status Indicator / Toggle Button -->
+        <button id="api-key-indicator" onclick="openSettingsModal()" class="flex items-center space-x-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all duration-300 shadow-sm">
+          <span class="w-2.5 h-2.5 rounded-full block animate-pulse" id="api-indicator-dot"></span>
+          <span id="api-indicator-text">API Config</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all duration-300" title="Toggle Light/Dark Theme">
+          <i class="fa-solid fa-moon dark:hidden text-lg"></i>
+          <i class="fa-solid fa-sun hidden dark:block text-lg text-amber-400"></i>
+        </button>
+
+        <!-- Settings Button -->
+        <button onclick="openSettingsModal()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all duration-300" title="Open Settings">
+          <i class="fa-solid fa-gear text-lg"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Missing API Key Notice bar -->
+  <div id="api-notice-banner" class="bg-amber-500/10 border-b border-amber-500/20 text-amber-700 dark:text-amber-300 px-4 py-2.5 text-center text-xs font-medium flex items-center justify-center gap-2 transition-all duration-300">
+    <i class="fa-solid fa-triangle-exclamation text-amber-500 animate-bounce"></i>
+    <span>Gemini API Key is not set. You cannot generate content until you supply a key.</span>
+    <button onclick="openSettingsModal()" class="underline hover:text-amber-800 dark:hover:text-amber-100 font-bold ml-1">Configure API Key</button>
+  </div>
+
+  <!-- App Shell Container -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto flex overflow-hidden relative">
+    
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar-nav" class="fixed inset-y-0 left-0 z-40 w-64 md:w-72 border-r border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-950/95 md:bg-white dark:md:bg-slate-950 transition-transform duration-300 transform -translate-x-full md:translate-x-0 flex flex-col justify-between pt-16 md:pt-0">
+      <div class="flex-1 py-6 px-4 space-y-8 overflow-y-auto">
+        
+        <!-- Sidebar Navigation Options -->
+        <div class="space-y-2">
+          <span class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Content Engines</span>
+          <nav class="space-y-1 mt-2" id="navigation-tabs">
+            <!-- Blog Outlines -->
+            <button onclick="switchTab('blog')" data-tab="blog" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all group duration-300 bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 border border-brand-100/50 dark:border-brand-900/30">
+              <div class="flex items-center space-x-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 group-hover:scale-105 transition-transform"><i class="fa-solid fa-feather-pointed"></i></span>
+                <span class="font-heading">Blog Outliner</span>
+              </div>
+              <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+            </button>
+
+            <!-- Social Media -->
+            <button onclick="switchTab('social')" data-tab="social" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all group duration-300 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent">
+              <div class="flex items-center space-x-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 group-hover:scale-105 transition-transform"><i class="fa-brands fa-instagram-square"></i></span>
+                <span class="font-heading">Social Captions</span>
+              </div>
+              <i class="fa-solid fa-chevron-right text-xs opacity-0 group-hover:opacity-60 transition-opacity"></i>
+            </button>
+
+            <!-- Email Newsletters -->
+            <button onclick="switchTab('email')" data-tab="email" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all group duration-300 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent">
+              <div class="flex items-center space-x-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 group-hover:scale-105 transition-transform"><i class="fa-solid fa-paper-plane"></i></span>
+                <span class="font-heading">Email Newsletter</span>
+              </div>
+              <i class="fa-solid fa-chevron-right text-xs opacity-0 group-hover:opacity-60 transition-opacity"></i>
+            </button>
+
+            <!-- SEO Meta Descriptions -->
+            <button onclick="switchTab('seo')" data-tab="seo" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all group duration-300 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent">
+              <div class="flex items-center space-x-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 group-hover:scale-105 transition-transform"><i class="fa-solid fa-magnifying-glass-chart"></i></span>
+                <span class="font-heading">SEO Optimizer</span>
+              </div>
+              <i class="fa-solid fa-chevron-right text-xs opacity-0 group-hover:opacity-60 transition-opacity"></i>
+            </button>
+          </nav>
+        </div>
+
+        <!-- History Subsection -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-3">
+            <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Recent Captures</span>
+            <button onclick="clearHistory()" class="text-[10px] font-semibold text-red-500 hover:underline hover:text-red-600 transition-colors uppercase tracking-wider" id="clear-history-btn">Clear</button>
+          </div>
+          <div class="space-y-2" id="history-items-container">
+            <!-- Dynamically populated or empty state -->
+            <div class="text-center py-6 text-slate-400 dark:text-slate-500 text-xs italic">
+              <i class="fa-regular fa-folder-open mb-1 text-lg block"></i> No history saved
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Creator Credits and Footer details inside sidebar -->
+      <div class="p-4 border-t border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-400 dark:text-slate-500 bg-slate-50/50 dark:bg-slate-950/20">
+        <div class="flex justify-between items-center mb-1">
+          <span class="font-medium text-slate-500 dark:text-slate-400">College Lab Project</span>
+          <span class="font-mono text-[10px]">CS-302</span>
+        </div>
+        <p class="leading-relaxed">Developed by Team AuraWrite using Gemini API v2.5 Flash for production content creation.</p>
+      </div>
+    </aside>
+
+    <!-- Sidebar backdrop for Mobile drawer -->
+    <div id="sidebar-overlay" class="fixed inset-0 z-30 bg-slate-950/40 backdrop-blur-sm hidden transition-opacity md:hidden"></div>
+
+    <!-- Main Working Grid Container -->
+    <main class="flex-1 min-w-0 md:pl-72 flex flex-col">
+      <div class="flex-1 max-w-[1200px] w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8 overflow-y-auto">
+
+        <!-- Top Overview Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+          <div>
+            <h2 id="engine-title" class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">Blog Post Outliner</h2>
+            <p id="engine-description" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Structure comprehensive, engaging content plans with bullet structures, headings, and outlines.</p>
+          </div>
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 border border-brand-200/30 dark:border-brand-800/50">
+              <i class="fa-solid fa-server text-brand-500 animate-pulse"></i> Gemini 2.5 Flash Engine
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Column 1: Config Form inputs -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-sm backdrop-blur-md">
+              <h3 class="font-heading font-bold text-lg text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-5">
+                <i class="fa-solid fa-sliders text-brand-500"></i> Generation Parameters
+              </h3>
+              
+              <form id="generator-form" class="space-y-4" onsubmit="handleGenerate(event)">
+                <!-- Form Inputs Container (Dynamic fields inserted here) -->
+                <div id="dynamic-fields-container" class="space-y-4"></div>
+
+                <!-- Submit Action Button -->
+                <button type="submit" id="generate-button" class="w-full mt-6 py-3 px-4 bg-gradient-to-r from-brand-600 via-brand-500 to-accent-600 hover:from-brand-700 hover:via-brand-600 hover:to-accent-700 text-white font-medium rounded-xl shadow-md shadow-glow-indigo transition-all duration-300 flex items-center justify-center gap-2 group">
+                  <span id="generate-btn-text">Generate Content</span>
+                  <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform" id="generate-btn-arrow"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Column 2: Generator output & status cards -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-sm backdrop-blur-md flex flex-col min-h-[500px]">
+              
+              <!-- Result Header and Action bar -->
+              <div class="border-b border-slate-200/80 dark:border-slate-800/80 px-5 py-4 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/30">
+                <div class="flex items-center space-x-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-700" id="result-status-dot"></span>
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider" id="result-status-text">Drafting Engine Ready</span>
+                </div>
+                <!-- Utility Action controls -->
+                <div id="output-utilities" class="flex items-center space-x-1.5 opacity-40 pointer-events-none transition-all duration-300">
+                  <button onclick="copyToClipboard()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-750 transition-colors border border-slate-200/60 dark:border-slate-700/50" title="Copy output to Clipboard" id="copy-btn">
+                    <i class="fa-regular fa-copy"></i>
+                  </button>
+                  <button onclick="downloadAsFile('md')" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-750 transition-colors border border-slate-200/60 dark:border-slate-700/50" title="Download Markdown (.md)" id="download-md-btn">
+                    <i class="fa-solid fa-file-code"></i>
+                  </button>
+                  <button onclick="downloadAsFile('txt')" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-805 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-750 transition-colors border border-slate-200/60 dark:border-slate-700/50" title="Download Plain Text (.txt)" id="download-txt-btn">
+                    <i class="fa-solid fa-file-lines"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Content Render Window -->
+              <div class="flex-1 p-6 relative flex flex-col">
+                
+                <!-- Loading Shimmer State (Hidden by default) -->
+                <div id="loading-state" class="absolute inset-0 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xs z-10 flex flex-col justify-center p-8 space-y-5 hidden">
+                  <div class="flex items-center space-x-3 mb-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-brand-505 animate-spin">
+                      <i class="fa-solid fa-spinner text-lg"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-slate-600 dark:text-slate-300 animate-pulse">Consulting Gemini Creative Core...</span>
+                  </div>
+                  <div class="relative h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded-md overflow-hidden shimmer"></div>
+                  <div class="relative h-4 w-5/6 bg-slate-200 dark:bg-slate-800 rounded-md overflow-hidden shimmer"></div>
+                  <div class="relative h-4 w-1/2 bg-slate-200 dark:bg-slate-800 rounded-md overflow-hidden shimmer"></div>
+                  <div class="relative h-4 w-2/3 bg-slate-200 dark:bg-slate-800 rounded-md overflow-hidden shimmer"></div>
+                </div>
+
+                <!-- Empty Initial State Card -->
+                <div id="empty-state" class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
+                  <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500">
+                    <i class="fa-solid fa-keyboard text-2xl"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-heading font-bold text-slate-700 dark:text-slate-300">Awaiting Your Configuration</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[280px]">Fill in the configuration details on the left and tap generate to construct output.</p>
+                  </div>
+                </div>
+
+                <!-- Markdown Content Container (Hidden by default, loaded via Marked) -->
+                <article id="output-content" class="prose dark:prose-invert prose-indigo prose-sm sm:prose-base max-w-none flex-1 hidden select-text focus:outline-none">
+                  <!-- Generated code output renders here dynamically -->
+                </article>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings API Configuration Modal Backdrop -->
+  <div id="settings-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+    <!-- Modal Window -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300" id="settings-modal-window">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-850 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/30">
+        <h3 class="font-heading font-extrabold text-lg text-slate-800 dark:text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-key text-amber-500"></i> API Key Settings
+        </h3>
+        <button onclick="closeSettingsModal()" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-slate-150 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body Form -->
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Your credentials are saved **locally** using your browser's secure `localStorage` API. No server gets to view this key.
+        </p>
+
+        <div class="space-y-1">
+          <label for="gemini-key-field" class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Gemini API Key</label>
+          <div class="relative flex items-center">
+            <input type="password" id="gemini-key-field" class="w-full pl-3 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-850 bg-slate-50 dark:bg-slate-950/80 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono" placeholder="AIzaSy...">
+            <button onclick="toggleKeyVisibility()" class="absolute right-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors" title="Toggle visibility">
+              <i class="fa-regular fa-eye" id="toggle-key-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/5 border border-amber-500/10 p-3 text-[11px] text-amber-600 dark:text-amber-400 leading-relaxed flex gap-2">
+          <i class="fa-solid fa-circle-info text-amber-500 text-sm mt-0.5 shrink-0"></i>
+          <span>Don't have an API key? Leave blank to fall back to the default project key, or get a new one from Google AI Studio.</span>
+        </div>
+      </div>
+
+      <!-- Modal Footer actions -->
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-850 flex justify-end space-x-3 bg-slate-50/50 dark:bg-slate-900/30">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 text-xs font-semibold rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors">Cancel</button>
+        <button onclick="saveApiKey()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 shadow-md shadow-glow-indigo transition-all">Save Key</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- External Script Source -->
+  <script src="app.js" defer></script>
+</body>
+</html>

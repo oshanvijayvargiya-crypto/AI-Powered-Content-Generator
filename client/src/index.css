@@ -1,0 +1,100 @@
+/* Tailwind CSS base directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Custom Scrollbar ─────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #84330b; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #ad4308; }
+html:not(.dark) ::-webkit-scrollbar-thumb { background: #ffbf78; }
+html:not(.dark) ::-webkit-scrollbar-thumb:hover { background: #ff7d29; }
+
+/* ── Glassmorphism panel ──────────────────────────────── */
+.glass-panel { backdrop-filter: blur(12px); }
+
+/* ── Fade-in animation ───────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+.animate-fade-in { animation: fadeIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+/* ── Shimmer skeleton loader ─────────────────────────── */
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: '';
+  position: absolute; inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,0.06) 40%,
+    rgba(255,255,255,0.12) 60%,
+    rgba(255,255,255,0) 100%);
+  animation: shimmer 1.5s infinite;
+}
+
+/* ── Markdown body typography (no plugin needed) ──── */
+.markdown-body { font-size: 0.9375rem; line-height: 1.75; color: #1e293b; }
+.dark .markdown-body { color: #cbd5e1; }
+
+.markdown-body h1,.markdown-body h2,.markdown-body h3,.markdown-body h4,.markdown-body h5 {
+  font-family: 'Outfit', sans-serif; font-weight: 700;
+  color: #0f172a; margin: 1.5em 0 0.6em; line-height: 1.25;
+}
+.dark .markdown-body h1,.dark .markdown-body h2,.dark .markdown-body h3,
+.dark .markdown-body h4,.dark .markdown-body h5 { color: #f1f5f9; }
+
+.markdown-body h1 { font-size: 1.75rem; border-bottom: 2px solid #ff7d29; padding-bottom: 0.3em; }
+.markdown-body h2 { font-size: 1.35rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.25em; }
+.dark .markdown-body h2 { border-color: #334155; }
+.markdown-body h3 { font-size: 1.125rem; color: #ad4308; }
+.dark .markdown-body h3 { color: #f8c681; }
+.markdown-body h4 { font-size: 1rem; }
+
+.markdown-body p { margin: 0.85em 0; }
+
+.markdown-body ul,.markdown-body ol { padding-left: 1.6em; margin: 0.85em 0; }
+.markdown-body ul { list-style-type: disc; }
+.markdown-body ol { list-style-type: decimal; }
+.markdown-body li { margin: 0.35em 0; }
+.markdown-body li > ul,.markdown-body li > ol { margin: 0.25em 0; }
+
+.markdown-body strong { font-weight: 700; color: #ad4308; }
+.dark .markdown-body strong { color: #ffeea9; }
+.markdown-body em { font-style: italic; }
+
+.markdown-body code {
+  background: #feffd2; color: #84330b; border-radius: 0.35em;
+  padding: 0.15em 0.45em; font-size: 0.875em; font-family: 'JetBrains Mono','Fira Code',monospace;
+}
+.dark .markdown-body code { background: #351508; color: #ffeea9; }
+
+.markdown-body pre {
+  background: #0f172a !important; border-radius: 0.75rem;
+  padding: 1.25rem; overflow-x: auto; margin: 1.25em 0;
+  border: 1px solid #1e293b;
+}
+.markdown-body pre code { background: transparent; color: #e2e8f0; padding: 0; font-size: 0.85em; }
+
+.markdown-body blockquote {
+  border-left: 4px solid #ff7d29; padding: 0.5em 1.25em;
+  margin: 1em 0; color: #64748b; background: #f8fafc; border-radius: 0 0.5rem 0.5rem 0;
+}
+.dark .markdown-body blockquote { background: #351508; color: #ffbf78; border-color: #ff7d29; }
+
+.markdown-body hr { border: none; border-top: 1px solid #e2e8f0; margin: 1.5em 0; }
+.dark .markdown-body hr { border-color: #334155; }
+
+.markdown-body table { width: 100%; border-collapse: collapse; margin: 1.25em 0; font-size: 0.9em; }
+.markdown-body th { background: #ff7d29; color: #0f172a; font-weight: 700; text-align: left; padding: 0.6em 1em; }
+.markdown-body td { padding: 0.5em 1em; border-bottom: 1px solid #e2e8f0; }
+.dark .markdown-body td { border-color: #334155; }
+.markdown-body tr:nth-child(even) { background: #f8fafc; }
+.dark .markdown-body tr:nth-child(even) { background: #1e293b; }
+
+.markdown-body a { color: #ad4308; text-decoration: underline; text-underline-offset: 2px; }
+.dark .markdown-body a { color: #ffeea9; }
+.markdown-body a:hover { color: #84330b; }
